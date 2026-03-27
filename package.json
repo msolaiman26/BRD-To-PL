@@ -1,0 +1,46 @@
+{
+  "name": "qa-automation-agent",
+  "version": "1.0.0",
+  "description": "Automated QA agent for Azure Test Plans to Playwright TypeScript conversion",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "sync": "node src/scripts/manual-sync.js",
+    "test": "playwright test",
+    "test:changed": "node src/executeTests.js",
+    "test:area": "node src/scripts/run-tests-for-area.js",
+    "test:module": "playwright test tests/generated/${MODULE}",
+    "modules:list": "node src/scripts/list-modules.js",
+    "report": "playwright show-report",
+    "auth:reset": "node -e \"['playwright-auth.json','session-storage.json'].forEach(f=>{try{require('fs').rmSync(f);console.log('Deleted '+f);}catch{}});try{require('fs').rmSync('.playwright-profile',{recursive:true});console.log('Deleted .playwright-profile/');}catch{} console.log('\\nAuth state cleared. Run: npm test');\"",
+    "locators:extract": "node src/scripts/extract-locators.js"
+  },
+  "keywords": [
+    "qa",
+    "automation",
+    "playwright",
+    "azure-devops",
+    "openai",
+    "typescript"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@google/generative-ai": "^0.24.1",
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@playwright/mcp": "^0.0.68",
+    "azure-devops-node-api": "^14.1.0",
+    "csv-parser": "^3.2.0",
+    "dotenv": "^16.6.1",
+    "node-cron": "^3.0.3",
+    "openai": "^4.67.3",
+    "playwright": "^1.49.1",
+    "winston": "^3.15.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.19.15",
+    "typescript": "^5.9.3"
+  }
+}
