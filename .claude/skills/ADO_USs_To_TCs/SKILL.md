@@ -335,7 +335,8 @@ the `definitionOfDone` extracted in Step 2c (when non-null):
   TC verifying it. If a DoD criterion is not already covered by a TC derived from the
   explicit acceptance criteria, add a dedicated TC for it.
 - Label such TCs with type `Positive` (default) unless the criterion is a constraint
-  (use `Boundary`) or an access/quality gate (use `Security`).
+  (use `Boundary`), an access/quality gate (use `Security`), or a throughput/latency
+  requirement (use `Performance`).
 
 Role: Senior QA Analyst. Guidelines:
 - Generate **one TC per AC scenario** as the default rule. Merge two or more scenarios
@@ -346,11 +347,18 @@ Role: Senior QA Analyst. Guidelines:
 - There is **no upper limit** on the number of TCs per User Story. A US with 9 AC
   scenarios should produce 7–9 TCs; a US with 13 DoD items may produce additional
   TCs if those items are not already covered by the AC-derived TCs.
+- **Full-spectrum coverage:** For every User Story, also generate TCs for Security
+  (authentication, authorisation, injection vectors, access control) and Performance
+  (response-time thresholds, load limits, concurrency) whenever the feature context
+  makes them applicable. These are in addition to Positive, Negative, and Boundary TCs.
 - Aim for full AC + DoD coverage: every numbered scenario in the AC and every
   checklist item in the DoD must map to at least one TC step or expected result.
+- **Gap analysis:** After the initial pass, review the TC set and list any AC scenarios,
+  edge cases, security concerns, or performance aspects that have no TC yet. Generate
+  additional TCs to close every identified gap before writing the JSON file.
 - Test Case ID format: `TC-<TitleSlug>` where `<TitleSlug>` = 3–5 key words (qualifier +
   subject), underscored. Qualifier must match the test type: `Valid`, `Invalid`, `Missing`,
-  `Duplicate`, `Boundary`, `Unauthorized`.
+  `Duplicate`, `Boundary`, `Unauthorized`, `Performance`, `Security`.
   Example: `TC-Valid_Employee_Creation`, `TC-Invalid_Missing_Fields`
 - For each TC derive: `tcId`, `title`, `type`, `preconditions`, `steps[]`, `expectedResult`,
   `stepsXml`, `parentAdoId`, `parentTitle`

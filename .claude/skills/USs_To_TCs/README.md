@@ -20,7 +20,7 @@ A markdown document containing test cases grouped by User Story, each following 
 ```
 ### Story: US-[ID]
 **Test Case ID:** TC-[ID].[Sub-ID]: [Test Case Title]
-**Type:** [Positive / Negative / Boundary / Security]
+**Type:** [Positive / Negative / Boundary / Security / Performance]
 **Preconditions:** [State before the test begins]
 **Steps:**
 1. [Exact action — e.g., "Navigate to /login"]
@@ -35,7 +35,8 @@ A markdown document containing test cases grouped by User Story, each following 
 | **Positive** | Verifies the happy path with valid inputs |
 | **Negative** | Verifies system behaviour with invalid/missing inputs |
 | **Boundary** | Tests edge values (min/max lengths, limits) |
-| **Security** | Tests access control, injection attempts |
+| **Security** | Tests access control, injection attempts, auth enforcement |
+| **Performance** | Tests response-time thresholds, load limits, concurrency |
 
 ---
 
@@ -45,6 +46,9 @@ A markdown document containing test cases grouped by User Story, each following 
 | **Determinism** | Steps are explicit — no vague instructions like "fill out the form" |
 | **Single verification** | Each test case verifies exactly one outcome |
 | **Traceability** | Every test case cites the AC it validates (AC1, AC2, …) |
+| **No maximum** | No upper limit on TCs per User Story — generate as many as AC scenarios and risk areas demand |
+| **Full-spectrum coverage** | Every US gets Positive, Negative, Boundary, Security, and Performance TCs wherever applicable |
+| **Gap analysis** | After the initial pass, uncovered AC items, edge cases, security concerns, and performance aspects are identified and backfilled before saving |
 
 ---
 
@@ -61,5 +65,6 @@ This is **Step 2** of the pipeline. It consumes User Stories from `BRD_To_USs` a
 ## Example invocation
 Paste the User Stories markdown as input. The skill will:
 1. Read each User Story and its Acceptance Criteria
-2. Generate multiple test cases per story (positive + negative paths)
-3. Return the complete test case suite as markdown
+2. Generate test cases per story covering all applicable types (Positive, Negative, Boundary, Security, Performance) — no upper limit
+3. Run a gap analysis and backfill any uncovered areas
+4. Return the complete test case suite as markdown

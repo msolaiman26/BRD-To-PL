@@ -119,14 +119,16 @@ Definition of Done found in 2 of 3 User Stories — will be included in TC gener
 
 ### Step 3 — Generate Test Cases (in memory)
 
-For each User Story, generates 2–5 Test Cases following the same quality standards as `/USs_To_TCs`:
+For each User Story, generates Test Cases following the same quality standards as `/USs_To_TCs`. There is **no upper limit** on the number of TCs per story — generate as many as the AC scenarios and risk areas demand:
 
-- Roles: Positive, Negative, Boundary, Security
-- TC ID format: `TC-<TitleSlug>` where `TitleSlug` = 3–5 qualifier + subject words, underscore-joined (e.g. `TC-Valid_Employee_Creation`)
+- Types covered: **Positive**, **Negative**, **Boundary**, **Security** (auth, injection, access control), **Performance** (response-time thresholds, load limits, concurrency) — wherever the feature context makes them applicable
+- TC ID format: `TC-<TitleSlug>` where `TitleSlug` = 3–5 qualifier + subject words, underscore-joined (e.g. `TC-Valid_Employee_Creation`, `TC-Performance_Load_Limit`)
 - Each TC: title, type, preconditions, steps[], expectedResult
 - Builds ADO step XML (same rules as `TCs_To_ADO`)
 
-**Definition of Done integration:** If Step 2c found a non-null `definitionOfDone` for a story, each DoD criterion is treated as an implicit acceptance criterion. Any criterion not already covered by a TC derived from the explicit AC gets a dedicated TC added. Type defaults to `Positive`; `Boundary` for constraint-type criteria; `Security` for access or quality-gate criteria.
+**Definition of Done integration:** If Step 2c found a non-null `definitionOfDone` for a story, each DoD criterion is treated as an implicit acceptance criterion. Any criterion not already covered by a TC derived from the explicit AC gets a dedicated TC added. Type defaults to `Positive`; `Boundary` for constraint-type criteria; `Security` for access or quality-gate criteria; `Performance` for throughput or latency requirements.
+
+**Gap analysis:** After the initial TC pass, the skill reviews coverage and identifies any AC scenarios, edge cases, security concerns, or performance aspects with no TC. Additional TCs are generated to close every identified gap before writing the JSON file.
 
 Test Cases are held in memory.
 

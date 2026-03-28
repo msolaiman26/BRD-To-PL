@@ -143,7 +143,11 @@ On error: ask `"Continue to Phase 2 anyway? (yes / stop)"`.
 
 Same as BRD_Full_Pipeline Phase 2.
 
-**TC ID rule:** Use `**Test Case ID:** TC-<TitleSlug>: <Full Title in Title Case>`. `<TitleSlug>` = 3–5 key words (qualifier + subject), underscored. Qualifier: `Valid`, `Invalid`, `Missing`, `Duplicate`, `Boundary`, `Unauthorized`. Example: `**Test Case ID:** TC-Valid_Employee_Creation: Valid Employee Creation with All Required Fields`
+**TC ID rule:** Use `**Test Case ID:** TC-<TitleSlug>: <Full Title in Title Case>`. `<TitleSlug>` = 3–5 key words (qualifier + subject), underscored. Qualifier: `Valid`, `Invalid`, `Missing`, `Duplicate`, `Boundary`, `Unauthorized`, `Performance`, `Security`. Example: `**Test Case ID:** TC-Valid_Employee_Creation: Valid Employee Creation with All Required Fields`
+
+**Coverage:** Generate TCs covering Positive, Negative, Boundary/Edge, Security, and Performance aspects wherever applicable. There is no maximum number of TCs per User Story.
+
+**Gap analysis:** After the initial pass, identify any AC scenarios, edge cases, security concerns, or performance aspects with no TC and generate additional TCs to close every gap before saving.
 
 **Save:** `test_cases/<FeatureName>_TestCases.md`
 

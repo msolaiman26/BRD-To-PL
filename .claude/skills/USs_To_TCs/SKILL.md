@@ -14,7 +14,7 @@ Output ONLY valid markdown. Group test cases by the User Story they belong to. U
 
 ### Story: US-<FeatureName>-<USTitleSlug>
 **Test Case ID:** TC-<TitleSlug>: <Full Title in Title Case>
-**Type:** [Positive/Negative/Boundary/Security]
+**Type:** [Positive/Negative/Boundary/Security/Performance]
 **Preconditions:** [State before the test begins]
 **Steps:**
 1. [Action 1 - e.g., "Navigate to /login"]
@@ -23,7 +23,7 @@ Output ONLY valid markdown. Group test cases by the User Story they belong to. U
 **Expected Result:** [Exact observable outcome - e.g., "System redirects to /dashboard and displays 'Welcome'"]
 
 **TC ID rule:**
-- `<TitleSlug>` = 3–5 key words (qualifier + subject), underscored. Qualifier must match the test type: `Valid`, `Invalid`, `Missing`, `Duplicate`, `Boundary`, `Unauthorized`.
+- `<TitleSlug>` = 3–5 key words (qualifier + subject), underscored. Qualifier must match the test type: `Valid`, `Invalid`, `Missing`, `Duplicate`, `Boundary`, `Unauthorized`, `Performance`, `Security`.
 - `<Full Title>` = Title Case, ≤ 10 words.
 - Example: `**Test Case ID:** TC-Valid_Employee_Creation: Valid Employee Creation with All Required Fields`
 
@@ -31,6 +31,9 @@ Output ONLY valid markdown. Group test cases by the User Story they belong to. U
 1. **Determinism:** Steps must be explicit. Do not use vague terms like "fill out the form". Specify exactly what data goes into what field.
 2. **One verification per test:** Keep test cases focused. Do not verify the entire application in one test case.
 3. **Traceability:** Every test case must clearly map back to a specific Acceptance Criteria from the input User Story.
+4. **No maximum:** There is no upper limit on the number of TCs per User Story. Generate as many as the AC scenarios and implicit risk areas demand.
+5. **Full-spectrum coverage:** For every User Story, generate TCs covering: Positive (happy path), Negative (invalid/error paths), Boundary/Edge cases, Security (auth, injection, access control), and Performance (load thresholds, response time) — wherever the feature context makes them applicable.
+6. **Gap analysis:** After generating the initial TCs, review coverage: list which AC items, edge cases, security concerns, and performance aspects have no TC yet. Generate additional TCs to close every identified gap before saving.
 
 ## SAVE OUTPUT
 After generating all test cases:

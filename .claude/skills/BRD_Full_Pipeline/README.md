@@ -106,7 +106,7 @@ Applies the INVEST principle to break the BRD into atomic, testable User Stories
 
 ### Phase 2 — User Stories → Manual Test Cases *(QAAnalystSkill)*
 
-Converts each User Story's Acceptance Criteria into explicit, step-by-step test cases with exact field names, data values, and expected outcomes.
+Converts each User Story's Acceptance Criteria into explicit, step-by-step test cases with exact field names, data values, and expected outcomes. There is no cap on the number of TCs per User Story. Coverage spans all five test types: **Positive**, **Negative**, **Boundary/Edge**, **Security**, and **Performance** (wherever applicable). After the initial pass a gap analysis is run — any AC scenarios, edge cases, security concerns, or performance aspects without a TC are identified and backfilled before saving.
 
 **Saved to:** `test_cases/<FeatureName>_TestCases.md`
 

@@ -279,13 +279,16 @@ Phase 3  Test Cases → Playwright   ✅ Complete / ⬜ Needed
 - Steps must be explicit — specify exact field names, exact data values, exact URLs.
 - One verification per test case. Do not verify the whole application in one test.
 - Every test case must trace back to a specific Acceptance Criteria ID (AC1, AC2, …).
+- There is **no maximum** number of TCs per User Story — generate as many as AC scenarios and risk areas demand.
+- **Full-spectrum coverage:** Generate TCs covering Positive, Negative, Boundary/Edge cases, Security (auth, injection, access control), and Performance (response time, load limits) wherever the feature context makes them applicable.
+- **Gap analysis:** After the initial TC pass, review coverage — list any AC items, edge cases, security concerns, or performance aspects with no TC and generate additional TCs to close every identified gap before saving.
 
 **Output format** — use this exact template for every test case:
 
 ```
 ### Story: US-<FeatureName>-<USTitleSlug>
 **Test Case ID:** USnn-TCnn-<TitleSlug>: <Full Title in Title Case>
-**Type:** [Positive / Negative / Boundary / Security]
+**Type:** [Positive / Negative / Boundary / Security / Performance]
 **Preconditions:** [State before the test begins]
 **Steps:**
 1. [Action 1]
@@ -294,7 +297,7 @@ Phase 3  Test Cases → Playwright   ✅ Complete / ⬜ Needed
 **Expected Result:** [Exact observable outcome]
 ```
 
-**TC ID rule:** `USnn` = the parent User Story's sequential ID (e.g. `US01`, `US02`). `TCnn` = zero-padded sequential integer across **all** test cases in the feature, starting at 01 (e.g. `TC01`, `TC10`). `<TitleSlug>` = 3–5 key words (qualifier + subject), underscored. Qualifier must match the test type: `Valid`, `Invalid`, `Missing`, `Duplicate`, `Boundary`, `Unauthorized`. Full Title = Title Case, ≤ 10 words. Example: `**Test Case ID:** US01-TC01-Valid_Employee_Creation: Valid Employee Creation with All Required Fields`
+**TC ID rule:** `USnn` = the parent User Story's sequential ID (e.g. `US01`, `US02`). `TCnn` = zero-padded sequential integer across **all** test cases in the feature, starting at 01 (e.g. `TC01`, `TC10`). `<TitleSlug>` = 3–5 key words (qualifier + subject), underscored. Qualifier must match the test type: `Valid`, `Invalid`, `Missing`, `Duplicate`, `Boundary`, `Unauthorized`, `Performance`, `Security`. Full Title = Title Case, ≤ 10 words. Example: `**Test Case ID:** US01-TC01-Valid_Employee_Creation: Valid Employee Creation with All Required Fields`
 
 **Save:** Write the complete Test Cases markdown to `test_cases/<FeatureName>_TestCases.md`.
 

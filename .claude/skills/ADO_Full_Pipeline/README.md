@@ -83,7 +83,7 @@ Skipped with a warning if ADO env vars are absent. On error, prompts: `"Continue
 
 ### Phase 2 — User Stories → Test Cases
 
-Converts each User Story's Acceptance Criteria into step-by-step manual test cases.
+Converts each User Story's Acceptance Criteria into step-by-step manual test cases. There is no cap on the number of TCs per User Story. Coverage spans all five test types: **Positive**, **Negative**, **Boundary/Edge**, **Security**, and **Performance** (wherever applicable). After the initial pass a gap analysis is run — any AC scenarios, edge cases, security concerns, or performance aspects without a TC are identified and backfilled before saving.
 
 **Saved to:** `test_cases/<FeatureName>_TestCases.md`
 
