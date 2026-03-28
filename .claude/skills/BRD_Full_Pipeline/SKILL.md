@@ -153,14 +153,27 @@ Before generating any content:
    - `feature-slug`  → full feature name, lowercase-hyphenated (e.g., `add-employee`, `edit-delete-employee`)
    - `page-kebab`    → EntityName in lowercase-hyphenated — **NOT** the full feature slug (e.g., `Add Employee` → entity: `Employee` → `employee`; `Edit Delete Employee` → entity: `Employee` → `employee`)
    - `branch-name`   → `feature/<FeatureName>` (e.g., `feature/Add_Employee`)
-3. **Check workspace configuration** — verify the required pipeline directories exist:
+3. **Check workspace configuration** — verify the required pipeline directories exist and create any that are missing:
    ```bash
    ls -d stories/ test_cases/ src/pages/ tests/generated/ 2>/dev/null | wc -l
    ```
-   - If the output is **less than 4** (one or more directories are missing): **automatically invoke `/Setup_Workspace`** before proceeding to Phase 1. Setup_Workspace will create all missing directories and print a confirmation table.
-   - If the output is **4** (all directories exist): skip Setup_Workspace and proceed directly to Phase 1.
+   - If the output is **less than 4** (one or more directories are missing): run the following commands directly to create all missing directories, then print the confirmation table below and proceed immediately to Phase 1 **without pausing for user input**:
+     ```bash
+     mkdir -p stories test_cases src/pages src/locators tests/generated
+     ```
+     Print this confirmation table:
+     ```
+     | Directory          | Status                         |
+     |--------------------|--------------------------------|
+     | stories/           | ✅ Created / ✅ Already exists |
+     | test_cases/        | ✅ Created / ✅ Already exists |
+     | src/pages/         | ✅ Created / ✅ Already exists |
+     | tests/generated/   | ✅ Created / ✅ Already exists |
+     ```
+     Then continue immediately to Phase 0.5 — do NOT stop or ask for confirmation.
+   - If the output is **4** (all directories exist): proceed directly to Phase 1.
 
-   > **Note:** Setup_Workspace is non-destructive — it never deletes or overwrites existing files.
+   > **Note:** Directory creation is non-destructive — `mkdir -p` never deletes or overwrites existing files.
 
 ---
 
