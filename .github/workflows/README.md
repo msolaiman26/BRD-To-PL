@@ -12,8 +12,8 @@ The skill executes the Playwright suite, live-inspects failures against the runn
 | Trigger | Condition |
 |---|---|
 | **Manual** (`workflow_dispatch`) | Run from the Actions tab with optional scope and URL overrides |
-| **Pull request** | Any PR that touches `tests/generated/**`, `src/pages/**`, or `src/locators/**` |
-| **Push** | Any push to a `feature/**` branch |
+| **Pull request** | Any PR that touches `tests/generated/**`, `src/pages/**`, or `src/locators/**` >> Disabled by default |
+| **Push** | Any push to a `feature/**` branch  >> Disabled by default|
 
 ---
 

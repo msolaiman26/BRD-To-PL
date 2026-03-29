@@ -22,16 +22,16 @@ on:
         default: 'true'
 
   # Auto-trigger on PRs that touch generated test files or page objects
-  pull_request:
-    paths:
-      - 'tests/generated/**'
-      - 'src/pages/**'
-      - 'src/locators/**'
+  # pull_request:
+  #   paths:
+  #     - 'tests/generated/**'
+  #     - 'src/pages/**'
+  #     - 'src/locators/**'
 
   # Auto-trigger on pushes to feature branches
-  push:
-    branches:
-      - 'feature/**'
+  # push:
+  #   branches:
+  #     - 'feature/**'
 
 # ─── Concurrency ─────────────────────────────────────────────────────────────
 concurrency:
