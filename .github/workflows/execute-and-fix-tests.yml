@@ -1,0 +1,262 @@
+name: Execute & Fix Playwright Tests
+
+# ─── Triggers ────────────────────────────────────────────────────────────────
+on:
+  # Manual run from the GitHub Actions UI
+  workflow_dispatch:
+    inputs:
+      test_scope:
+        description: >
+          Scope to run — leave blank for all tests.
+          Accepts: all | folder (tests/generated/Products) |
+          spec file | TC ID (TC-4778) | module name | --grep <pattern>
+        required: false
+        default: ''
+      base_url:
+        description: 'Override BASE_URL (defaults to the value in .env / playwright.config.ts)'
+        required: false
+        default: ''
+      commit_fixes:
+        description: 'Commit any fixes applied by the skill? (true / false)'
+        required: false
+        default: 'true'
+
+  # Auto-trigger on PRs that touch generated test files or page objects
+  pull_request:
+    paths:
+      - 'tests/generated/**'
+      - 'src/pages/**'
+      - 'src/locators/**'
+
+  # Auto-trigger on pushes to feature branches
+  push:
+    branches:
+      - 'feature/**'
+
+# ─── Concurrency ─────────────────────────────────────────────────────────────
+concurrency:
+  group: playwright-fix-${{ github.ref }}
+  cancel-in-progress: true
+
+# ─── Permissions ─────────────────────────────────────────────────────────────
+permissions:
+  contents: write      # push fix branch
+  pull-requests: write # open PR with fixes
+
+# ─── Jobs ────────────────────────────────────────────────────────────────────
+jobs:
+  execute-and-fix:
+    name: Run Execute_And_Fix_Tests Skill
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      # Playwright / app config
+      CI: 'true'
+      BASE_URL: ${{ inputs.base_url || vars.BASE_URL || 'https://az-chem-synth.vercel.app/' }}
+      PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/report.json
+
+      # AI provider keys (used by self-healing locator at runtime)
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY:    ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY:    ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL:      ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+
+    steps:
+      # ── 1. Source code ───────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history so we can push a fix branch later
+
+      # ── 2. Node.js + caching ─────────────────────────────────────────────────
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # ── 3. Install project dependencies ─────────────────────────────────────
+      - name: Install npm dependencies
+        run: npm ci
+
+      # ── 4. Install Playwright browsers (Chromium only, matches config) ───────
+      - name: Install Playwright browsers
+        run: npx playwright install chromium --with-deps
+
+      # ── 5. Restore Playwright auth state ────────────────────────────────────
+      # Store the contents of playwright-auth.json as a GitHub secret named
+      # PLAYWRIGHT_AUTH_STATE (base-64 encoded).
+      #   Create:  base64 playwright-auth.json | pbcopy   (then paste as secret)
+      #   Restore: echo "$SECRET" | base64 -d > playwright-auth.json
+      - name: Restore Playwright auth state
+        if: ${{ secrets.PLAYWRIGHT_AUTH_STATE != '' }}
+        run: echo "${{ secrets.PLAYWRIGHT_AUTH_STATE }}" | base64 -d > playwright-auth.json
+
+      # ── 6. Write .env for the skill's STEP 0 env-config read ────────────────
+      - name: Write .env file
+        run: |
+          cat <<'EOF' > .env
+          BASE_URL=${{ env.BASE_URL }}
+          ENV=ci
+          ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL=${{ env.GEMINI_MODEL }}
+          EOF
+
+      # ── 7. Install Claude Code CLI ───────────────────────────────────────────
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      # ── 8. Execute the Execute_And_Fix_Tests skill via Claude Code ───────────
+      #
+      # The skill is invoked with `/Execute_And_Fix_Tests <scope>`.
+      # --dangerously-skip-permissions is required for non-interactive CI runs.
+      # The skill will:
+      #   • Run the Playwright suite (up to 3 executions)
+      #   • Inspect failures via Playwright MCP browser against BASE_URL
+      #   • Apply targeted fixes to src/locators/, src/pages/, tests/generated/
+      #   • Print a final summary table
+      #
+      - name: Run Execute_And_Fix_Tests skill
+        id: run_skill
+        run: |
+          SCOPE="${{ inputs.test_scope }}"
+          PROMPT="/Execute_And_Fix_Tests${SCOPE:+ $SCOPE}"
+          echo "Invoking Claude Code: $PROMPT"
+          claude --dangerously-skip-permissions -p "$PROMPT" 2>&1 | tee skill-output.txt
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      # ── 9. Detect whether the skill modified any source files ────────────────
+      - name: Detect fix changes
+        id: detect_changes
+        run: |
+          CHANGED=$(git diff --name-only \
+            src/locators/ src/pages/ tests/generated/ \
+            2>/dev/null | head -50)
+          if [ -n "$CHANGED" ]; then
+            echo "has_changes=true"  >> "$GITHUB_OUTPUT"
+            echo "changed_files<<EOF" >> "$GITHUB_OUTPUT"
+            echo "$CHANGED"          >> "$GITHUB_OUTPUT"
+            echo "EOF"               >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ── 10. Commit & push fixes to a dedicated branch ────────────────────────
+      - name: Create fix branch and commit changes
+        if: >
+          steps.detect_changes.outputs.has_changes == 'true' &&
+          (inputs.commit_fixes == 'true' || github.event_name != 'workflow_dispatch')
+        id: commit_fixes
+        run: |
+          BRANCH="fix/playwright-tests-${{ github.run_id }}"
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+
+          git add src/locators/ src/pages/ tests/generated/
+          git commit -m "fix(playwright): apply Execute_And_Fix_Tests corrections
+
+          Run ID : ${{ github.run_id }}
+          Scope  : ${{ inputs.test_scope || 'all' }}
+          Trigger: ${{ github.event_name }}
+
+          Files modified:
+          ${{ steps.detect_changes.outputs.changed_files }}
+
+          Co-Authored-By: Execute_And_Fix_Tests Skill <noreply@anthropic.com>"
+
+          git push origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      # ── 11. Open a PR for the fix branch ─────────────────────────────────────
+      - name: Open pull request for fixes
+        if: steps.commit_fixes.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="${{ steps.commit_fixes.outputs.branch }}"
+          BASE="${{ github.head_ref || github.ref_name }}"
+          SCOPE="${{ inputs.test_scope || 'all' }}"
+
+          gh pr create \
+            --title "fix(playwright): auto-fix test failures [scope: $SCOPE]" \
+            --base  "$BASE" \
+            --head  "$BRANCH" \
+            --body "$(cat <<'BODY'
+          ## Summary
+
+          Automated fixes applied by the **Execute_And_Fix_Tests** skill during CI run
+          [`${{ github.run_id }}`](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+
+          **Test scope:** `$SCOPE`
+          **Trigger:** `${{ github.event_name }}`
+
+          ### Files changed
+
+          ```
+          ${{ steps.detect_changes.outputs.changed_files }}
+          ```
+
+          ### What the skill does
+
+          1. Runs `npx playwright test` with the specified scope
+          2. Parses failures (locator, text, assertion, method-missing, navigation, timing)
+          3. Live-inspects the real app via Playwright MCP browser — no selector guessing
+          4. Applies targeted fixes: locator file → page class → spec (last resort)
+          5. Re-runs up to 3 times; tags unresolved failures with `test.fixme`
+
+          ### Review checklist
+
+          - [ ] Confirm locator changes match the real DOM (check the workflow log)
+          - [ ] Confirm assertion text changes reflect actual app copy
+          - [ ] Any `test.fixme` entries should be investigated and tracked as bugs
+
+          ---
+          🤖 Generated by [Execute_And_Fix_Tests Skill](/.claude/skills/Execute_And_Fix_Tests/README.md) via [Claude Code](https://claude.ai/claude-code)
+          BODY
+          )"
+
+      # ── 12. Upload Playwright artifacts ─────────────────────────────────────
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_id }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Playwright test results (JSON + traces)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ github.run_id }}
+          path: |
+            test-results/
+            skill-output.txt
+          retention-days: 14
+
+      # ── 13. Final job summary ────────────────────────────────────────────────
+      - name: Write job summary
+        if: always()
+        run: |
+          echo "## Execute & Fix Playwright Tests" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Key | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Scope | \`${{ inputs.test_scope || 'all' }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| BASE_URL | \`${{ env.BASE_URL }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Trigger | \`${{ github.event_name }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Fixes applied | ${{ steps.detect_changes.outputs.has_changes }} |" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${{ steps.commit_fixes.outputs.branch }}" ]; then
+            echo "| Fix branch | \`${{ steps.commit_fixes.outputs.branch }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Skill output (tail)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -60 skill-output.txt 2>/dev/null || echo "(no output captured)">> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
