@@ -262,8 +262,11 @@ Phase 3  Test Cases → Playwright   ✅ Complete / ⬜ Needed
 **Acceptance Criteria:**
 * **AC1:** [Criteria 1]
 * **AC2:** [Criteria 2]
-* **AC3:** [Criteria 3 — include edge cases/error handling]
+* **AC3:** [Criteria 3 — edge case / error handling]
+* **ACN:** [...add as many criteria as the story requires — there is no maximum]
 ```
+
+> **AC coverage rule:** There is **no maximum** number of Acceptance Criteria per User Story. Generate as many AC items as the story's scope, risk areas, and edge cases demand. Every distinct behaviour, constraint, or error path should have its own AC bullet. Do not artificially cap or merge unrelated criteria.
 
 **US ID rule:** `NN` = zero-padded sequential integer starting at 01, incremented per story in document order. `<FeatureName>` = underscored feature name. `<TitleSlug>` = 3–5 key verbs/nouns/adjectives, underscored, no articles (a, an, the) or prepositions (of, in, to, with, from). Full Title = verb-first, Title Case, ≤ 8 words. Example: `### [US_01] US-Add_Employee-Add_New_Employee_Record: Add a New Employee Record`
 

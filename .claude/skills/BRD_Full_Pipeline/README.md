@@ -98,7 +98,7 @@ Phase 3  Test Cases → Playwright   ✅ Complete / ⬜ Needed
 
 ### Phase 1 — BRD → User Stories *(ProductOwnerSkill)*
 
-Applies the INVEST principle to break the BRD into atomic, testable User Stories with Acceptance Criteria covering happy paths and error flows.
+Applies the INVEST principle to break the BRD into atomic, testable User Stories with Acceptance Criteria covering happy paths and error flows. There is **no cap** on the number of AC items per story — every distinct behaviour, constraint, and edge case gets its own criterion.
 
 **Saved to:** `stories/<FeatureName>_UserStories.md`
 
